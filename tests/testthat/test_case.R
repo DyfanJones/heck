@@ -72,3 +72,29 @@ test_that("check wrong data type", {
   expect_error(to_shouty_kebab_case(x), "Expected Strings got Doubles")
   expect_error(to_shouty_snake_case(x), "Expected Strings got Doubles")
 })
+
+converters <- list(
+  to_kebab_case, to_lower_camel_case, to_upper_camel_case, to_pascal_case,
+  to_snake_case, to_snek_case, to_title_case, to_train_case,
+  to_shouty_kebab_case, to_shouty_snake_case
+)
+
+test_that("text in other encodings is converted to UTF-8", {
+  latin1 <- c("caf\xe9 Bar", "\xc0", "na\xefve \xfcber", NA, "plain")
+  Encoding(latin1) <- "latin1"
+
+  expect_equal(to_snake_case(latin1[[1]]), "caf\u00e9_bar")
+  for (convert in converters) {
+    expect_identical(convert(latin1), convert(enc2utf8(latin1)))
+    expect_true(all(validUTF8(convert(latin1))))
+  }
+})
+
+test_that("text that can't be UTF-8 is an error", {
+  bytes <- "caf\xe9"
+  Encoding(bytes) <- "bytes"
+  for (convert in converters) {
+    expect_error(convert(bytes), "isn't valid UTF-8")
+    expect_error(convert(c("ok", bytes)), "isn't valid UTF-8")
+  }
+})
