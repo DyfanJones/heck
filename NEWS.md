@@ -1,3 +1,7 @@
+# heck (development version)
+
+* fix wrong results and errors for text that isn't encoded as UTF-8, such as Latin-1. Text is now converted to UTF-8 first, and text that can't be converted gives an error
+
 # heck 0.1.7
 
 * fixed url redirect
